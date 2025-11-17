@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Alertas ESP32</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fa;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        #container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0px 3px 10px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 20px;
+            border-left: 5px solid #2563eb;
+            padding-left: 10px;
+            color: #2563eb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f0f4ff;
+        }
+
+        .status-ok {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .status-alert {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        #status-indicator {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    Panel de Alertas ESP32
+</header>
+
+<div id="container">
+    <h2>Alertas Recibidas</h2>
+    <div id="status-indicator">Actualizando...</div>
+
+    <table id="alerts-table">
+        <thead>
+            <tr>
+                <th>Fecha y Hora</th>
+                <th>Mensaje</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="alerts-body">
+            <!-- Las alertas se insertarán aquí dinámicamente -->
+        </tbody>
+    </table>
+</div>
+
+<script>
+    async function fetchAlerts() {
+        try {
+            const response = await fetch('/alerts');
+            const data = await response.json();
+
+            const tbody = document.getElementById("alerts-body");
+            tbody.innerHTML = "";
+
+            data.forEach(alert => {
+                const row = document.createElement("tr");
+
+                row.innerHTML = `
+                    <td>${alert.time}</td>
+                    <td>${alert.message}</td>
+                    <td class="${alert.type === 'ALERTA' ? 'status-alert' : 'status-ok'}">
+                        ${alert.type}
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+
+            document.getElementById("status-indicator").innerText = 
+                "Última actualización: " + new Date().toLocaleTimeString();
+
+        } catch (err) {
+            document.getElementById("status-indicator").innerText = 
+                "Error al conectar con el servidor";
+        }
+    }
+
+    setInterval(fetchAlerts, 2000);
+    fetchAlerts();
+</script>
+
+</body>
+</html>
